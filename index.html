@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6-Point Intake — Aura</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f4f0;--bg3:#edecea;
+  --text:#1a1a18;--text2:#5a5a54;--text3:#9c9a92;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.28);
+  --r:8px;--rl:12px;
+  --text-xs:12px;--text-sm:14px;--text-base:16px;--text-md:18px;--text-lg:22px;--text-xl:28px;
+  --teal:#007a3d;--teal-l:#e8f5eb;--teal-m:#7dbfa8;--teal-b:#b8e0c0;--teal-d:#005c2e;
+  --red:#C0392B;
+}
+
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:var(--text-base);background:var(--bg3);color:var(--text);min-height:100vh;padding:1.5rem;line-height:1.6;display:flex;justify-content:center}
+.page{width:100%;max-width:1140px;display:flex;flex-direction:column;gap:1.25rem;align-items:stretch}
+.left-col{display:flex;flex-direction:column;gap:1rem;min-width:0;max-width:600px;width:100%;margin:0 auto}
+.right-col{display:flex;flex-direction:column;gap:1rem;max-width:720px;width:100%;margin:0 auto}
+.exercise{background:var(--bg);border:1px solid var(--border2);border-radius:var(--rl);padding:1.5rem 1.5rem 1.25rem}
+.progress-wrap{background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--rl);padding:14px 16px}
+.progress-bar{display:flex;gap:6px}
+.step-dot{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.step-dot .bar{width:calc(100% - 4px);height:3px;background:var(--border);border-radius:2px;transition:background 0.3s}
+.step-dot.done .bar{background:var(--teal)}
+.step-dot.active .bar{background:#b8e0c0}
+.step-dot .sname{font-size:var(--text-xs);color:var(--text3);white-space:nowrap;transition:all 0.3s;font-weight:400}
+.step-dot.done .sname{color:#1a1a18;font-weight:400}
+.step-dot.active .sname{color:#1a1a18;font-weight:600}
+.card{background:var(--bg);border:1px solid var(--border2);border-radius:var(--rl);padding:1.25rem;margin-bottom:1rem}
+.card:last-child{margin-bottom:0}
+.card-label{font-size:var(--text-xs);color:var(--text2);margin-bottom:6px}
+.step-label{font-size:var(--text-xs);color:var(--text3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px}
+.step-title{font-size:var(--text-md);font-weight:600;margin-bottom:4px}
+.step-desc{font-size:var(--text-sm);color:var(--text2);margin-bottom:16px;line-height:1.5}
+.sentence-prompt{font-size:var(--text-base);color:var(--text2);margin-bottom:8px}
+.sentence-prompt strong{color:var(--text);font-weight:500}
+.tip{background:var(--bg2);border-left:3px solid var(--teal-m);padding:9px 12px;margin-bottom:10px;font-size:var(--text-sm);color:var(--text2);line-height:1.6;border-radius:0 var(--r) var(--r) 0}
+.tip.warn{border-left-color:var(--border)}
+.pill{display:inline-block;background:#e8f5eb;color:var(--teal);font-size:var(--text-xs);padding:3px 10px;border-radius:20px;margin:5px 5px 5px 0;cursor:pointer;border:0.75px solid var(--teal-m);transition:background 0.15s,transform 0.15s;transform:scale(1)}
+.pill:hover{background:#c4dfd2;transform:scale(1.04)}
+.pill.pill-selected:hover,.pill-selected:hover{background:#3d8f5f;border-color:#007a3d;color:#fff;transform:scale(1.04)}
+.pill-selected{background:#4DA070;border-color:#007a3d;color:#fff;font-weight:500;border-radius:20px}
+.pills-animate .pill:nth-child(1){animation-delay:0ms}.pills-animate .pill:nth-child(2){animation-delay:40ms}.pills-animate .pill:nth-child(3){animation-delay:80ms}.pills-animate .pill:nth-child(4){animation-delay:120ms}.pills-animate .pill:nth-child(5){animation-delay:160ms}.pills-animate .pill:nth-child(6){animation-delay:200ms}.pills-animate .pill:nth-child(7){animation-delay:240ms}.pills-animate .pill:nth-child(8){animation-delay:280ms}.pills-animate .pill:nth-child(9){animation-delay:320ms}.pills-animate .pill:nth-child(10){animation-delay:360ms}
+.pill-add{background:var(--bg2);border:1.5px dashed var(--teal-m);color:var(--teal);font-size:var(--text-xs);padding:3px 10px;border-radius:20px;margin:5px 5px 5px 0;cursor:pointer;display:inline-block;transition:all 0.15s}
+.pill-add[contenteditable]{cursor:text;border-color:var(--teal-m);outline:none;background:var(--bg2);color:#1a1a18;min-width:20px;width:auto;display:inline-block}
+.pill-add[contenteditable]:focus{background:var(--bg2)!important}
+.pill-add[contenteditable]:empty:before{content:"+ Add your own";color:var(--text3);pointer-events:none}
+.pill-add:hover{background:var(--teal-l)}
+.pill-add.pill-selected{background:var(--teal);border:0.5px solid #007a3d;color:#fff}
+#gate-input{font-size:var(--text-base)!important}
+#gate-input::placeholder{font-size:var(--text-base)!important}
+#ev-url{min-height:unset!important;height:38px!important}
+textarea,select,input[type=text],input[type=email],input[type=password]{width:100%;font-size:var(--text-sm);padding:9px 10px;border:0.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);font-family:inherit;line-height:1.5;resize:vertical}
+
+textarea{min-height:60px}
+textarea:focus,select:focus,input:focus{outline:none;border-color:var(--teal)}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px var(--bg2) inset;box-shadow:0 0 0 1000px var(--bg2) inset;-webkit-text-fill-color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.grid5{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin-top:4px}
+.btn-sel{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:9px 10px;font-size:var(--text-sm);color:var(--text);cursor:pointer;text-align:center;transition:all 0.15s;line-height:1.4;font-family:inherit}
+.btn-sel:hover{background:#d0eeda;border-color:var(--teal-m)}
+.btn-sel.selected{background:#4DA070;border-color:#007a3d;color:#fff;font-weight:500}
+.btn-sel .sub{font-size:var(--text-xs);color:var(--text3);margin-top:2px;font-weight:400}
+.btn-sel.selected .sub{color:rgba(255,255,255,0.85)}
+.btn-sel.positive{background:#fffbf0;border-color:#f0b429;border-width:0.75px;color:var(--teal-d)}
+.btn-sel.positive:hover{background:#fff3cc;border-color:#d4940a}
+.btn-sel.positive.selected{background:#4DA070;border-color:#007a3d;color:#fff}
+.btn-sel.left{text-align:left}
+.btn-row{display:flex;gap:10px;margin-top:1.75rem;justify-content:space-between;align-items:center}
+.btn-p{background:#C0392B;color:#fff;border:none;padding:9px 20px;border-radius:var(--r);font-size:var(--text-base);font-weight:500;cursor:pointer;transition:background 0.2s;font-family:inherit}
+.btn-p:hover{background:#a93226}
+.btn-p:disabled{background:#a0a0a0;cursor:pointer;opacity:1;pointer-events:auto}
+.btn-s{background:transparent;color:var(--text2);border:0.5px solid var(--border2);padding:9px 16px;border-radius:var(--r);font-size:var(--text-base);cursor:pointer;font-family:inherit}
+.btn-s:hover{background:var(--bg2)}
+.check-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--text-sm);color:var(--text2);cursor:pointer;user-select:none}
+.check-row input{width:16px;height:16px;cursor:pointer;accent-color:var(--teal)}
+.hiw-frame{background:var(--teal-l);border:1.5px solid var(--teal-m);border-radius:var(--rl);padding:0;margin-bottom:2rem}
+.hiw-frame h1{font-size:var(--text-lg);font-weight:600;margin-bottom:6px;color:#1a1a18}
+.hiw-frame .sub{font-size:var(--text-base);color:#1a1a18;margin-bottom:1rem;line-height:1.7;font-weight:300}
+.hiw-frame ul,.hiw-frame li{font-weight:300;font-size:var(--text-sm);color:#1a1a18;line-height:1.7}
+
+.hiw-frame .flabel{font-size:var(--text-xs);color:var(--teal);font-weight:500;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px}
+.hiw-frame .ftext{font-size:var(--text-base);color:#1a1a18;font-style:italic;line-height:2}
+.hiw-frame .ftext span{background:var(--teal-b);border-radius:4px;padding:2px 7px;font-style:normal;font-weight:500;color:#1a1a18}
+.hiw-frame .fnote{font-size:var(--text-sm);color:var(--teal);margin-top:14px;line-height:1.7}
+.hiw-frame-sm{background:var(--teal-l);border:0.5px solid var(--teal-m);border-radius:var(--r);padding:12px 14px;margin-bottom:1.25rem}
+.hiw-frame-sm .hiw-title{font-size:var(--text-sm);font-weight:600;color:#1a1a18;margin-bottom:4px}
+.hiw-frame-sm .hiw-sub{font-size:var(--text-xs);color:#1a1a18;margin-bottom:10px;line-height:1.6}
+.hiw-frame-sm .ftext{font-size:var(--text-sm);color:#1a1a18;font-style:italic;line-height:1.8}
+.hiw-frame-sm .ftext span{background:var(--teal-b);border-radius:3px;padding:1px 4px;font-style:normal;font-weight:500;color:#1a1a18}
+.formula{background:var(--teal-l);border:0.5px solid var(--teal-b);border-radius:var(--r);padding:12px 14px;margin-bottom:1rem;margin-top:12px}
+.formula .flabel{font-size:var(--text-xs);color:var(--teal);font-weight:500;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px}
+.formula .ftext{font-size:var(--text-sm);color:#1a1a18;font-style:italic;line-height:1.8}
+.formula .ftext span{background:var(--teal-b);border-radius:3px;padding:1px 4px;font-style:normal;font-weight:500}
+.schematic-panel{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:14px}
+.schematic-panel svg{width:100%;display:block}
+.panel-title{font-size:var(--text-xs);color:var(--text3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px}
+.hyp-panel{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:14px}
+.hyp-panel .empty{font-size:var(--text-sm);color:var(--text3);text-align:center;padding:1.5rem 0;line-height:1.6}
+.hyp-card{border:0.5px solid var(--teal-b);border-radius:var(--rl);padding:1rem;margin-bottom:8px;cursor:pointer;transition:all 0.15s;background:var(--teal-l)}
+.hyp-card:hover{border-color:var(--teal)}
+.hyp-card.selected{border:2px solid var(--teal)}
+.hyp-card .hlabel{font-size:var(--text-xs);color:#1a1a18;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;display:flex;justify-content:space-between}
+.hyp-card .htext{font-size:var(--text-sm);color:#1a1a18;line-height:1.8;font-style:italic}
+.hyp-card .hask{font-size:var(--text-xs);color:#1a1a18;margin-top:8px;padding-top:8px;border-top:0.5px solid var(--teal-b);line-height:1.5}
+.check-badge{display:inline-block;width:15px;height:15px;background:var(--teal);border-radius:50%;color:#fff;font-size:9px;text-align:center;line-height:15px}
+.loading{text-align:center;padding:1.5rem;color:var(--text2);font-size:var(--text-sm)}
+.loading .dots::after{content:'';animation:dots 1.2s steps(4,end) infinite}
+@keyframes dots{0%,20%{content:'.'}40%{content:'..'}60%,100%{content:'...'}}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{display:inline-block;font-size:var(--text-xs);padding:3px 9px;border-radius:20px}
+.tag.g{background:var(--teal-l);color:var(--teal);border:0.5px solid var(--teal-m)}
+.tag.a{background:var(--bg2);color:var(--text2);border:0.5px solid var(--border)}
+.tag.p{background:var(--bg2);color:var(--text2);border:0.5px solid var(--border2)}
+.tag.c{background:#fff0ee;color:var(--red);border:0.5px solid #f5b8b0}
+.submitted{text-align:center;padding:2rem 1rem}
+.submitted h2{font-size:var(--text-md);font-weight:500;margin-bottom:8px}
+.submitted p{font-size:var(--text-base);color:var(--text2)}
+
+/* ---- Fullscreen splash ---- */
+.splash{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;padding:0;overflow-y:auto}
+.splash-inner{width:100%;max-width:782px;padding:4rem 2.375rem 2.375rem;flex:1;display:flex;flex-direction:column;gap:0}
+.splash h1{font-size:var(--text-xl);font-weight:600;margin-bottom:8px}
+.splash .sub{font-size:var(--text-base);color:var(--text2);margin-bottom:1.25rem;line-height:1.6;font-weight:300}
+.splash-formula{background:var(--teal-l);border:1.5px solid var(--teal-m);border-radius:var(--rl);padding:24px 28px;margin-bottom:2rem}
+.splash-formula .flabel{font-size:var(--text-xs);color:var(--teal);font-weight:500;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px}
+.splash-formula .ftext{font-size:var(--text-md);color:var(--teal-d);font-style:italic;line-height:2}
+.splash-formula .ftext span{background:var(--teal-b);border-radius:4px;padding:3px 8px;font-style:normal;font-weight:500}
+.splash-schematic{margin-bottom:2rem}
+.splash-schematic svg{width:100%;display:block}
+.splash-examples{margin-bottom:2rem}
+.splash-examples-toggle{background:none;border:0.5px solid var(--border2);border-radius:var(--r);padding:9px 14px;font-size:var(--text-sm);color:var(--text2);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:8px;transition:all 0.15s}
+.splash-examples-toggle:hover{background:var(--bg2)}
+.splash-examples-toggle.open{background:var(--teal-l);border-color:var(--teal);color:#1a1a18}
+.splash-examples-toggle .arrow{font-size:var(--text-xs);transition:transform 0.2s}
+.splash-examples-toggle.open .arrow{transform:rotate(180deg)}
+.splash-examples-body{display:none;margin-top:12px}
+.splash-examples-body.open{display:block}
+.splash-cta{padding:0.5rem 0 2rem;border-top:none;margin-top:0.5rem;display:flex;align-items:center;justify-content:flex-end;gap:1rem}
+.splash-cta p{font-size:var(--text-sm);color:var(--text3);max-width:400px;line-height:1.6}
+.btn-cta{background:#C0392B;color:#fff;border:none;padding:12px 32px;border-radius:var(--r);font-size:var(--text-base);font-weight:500;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-cta:hover{background:#a93226}
+@media(max-width:860px){.page{grid-template-columns:1fr}.right-col{position:static;order:-1}.splash-cta{flex-direction:column;align-items:flex-start}}
+@media(max-width:480px){.grid2,.ex-parts{grid-template-columns:1fr}}
+.hidden{display:none!important}
+.formula-tag{color:#1a1a18;background:rgba(0,0,0,0.06);border-radius:3px;padding:1px 5px}
+.link-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:var(--bg2);border:1px solid var(--border2);border-radius:4px;font-size:var(--text-xs);color:var(--text2);margin:2px}
+.link-tag button{background:none;border:none;cursor:pointer;color:var(--text3);font-size:12px;padding:0;line-height:1}
+.link-input-wrap{border:0.5px dashed var(--border2);border-radius:var(--r);background:var(--bg);padding:4px;min-height:38px;max-height:38px;overflow-y:auto;display:flex;flex-wrap:wrap;align-items:center;gap:2px;cursor:text}
+.link-input-wrap input{border:none;background:none;outline:none;font-size:var(--text-sm);font-family:inherit;color:var(--text);flex:1;min-width:120px;padding:4px}
+
+@keyframes slide-down{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes firework-particle{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}
+}
+.firework-particle{position:absolute;width:6px;height:6px;border-radius:50%;animation:firework-particle 0.8s ease-out forwards;pointer-events:none}
+#fireworks-container{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
+
+@keyframes border-glow{
+  0%{border-color:var(--border2);border-width:1px}
+  50%{border-color:var(--teal);border-width:3px;box-shadow:0 0 12px rgba(0,122,61,0.3)}
+  100%{border-color:var(--teal);border-width:2px;box-shadow:0 0 6px rgba(0,122,61,0.15)}
+}
+.exercise-submitted{animation:border-glow 0.8s ease forwards}
+
+@keyframes check-bounce{
+  0%{transform:scale(0);opacity:0}
+  50%{transform:scale(1.3)}
+  70%{transform:scale(0.9)}
+  100%{transform:scale(1);opacity:1}
+}
+.check-animate{animation:check-bounce 0.6s cubic-bezier(0.36,0.07,0.19,0.97) forwards}
+
+
+@keyframes pill-in{0%{opacity:0;transform:scale(0.85)}60%{transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+.pills-animate .pill{animation:pill-in 0.25s ease forwards}
+
+
+@keyframes pulse-shadow{0%,100%{box-shadow:0 0 0 1.5px rgba(192,57,43,0.5)}50%{box-shadow:0 0 0 1.5px rgba(192,57,43,1)}}
+.field-error{animation:pulse-shadow 0.6s ease-in-out infinite!important;border-color:rgba(192,57,43,0.8)!important}
+
+.pill-input{display:inline-block;min-width:80px;max-width:200px;padding:3px 10px;border-radius:20px;border:1.5px solid var(--teal);background:var(--teal-l);color:#1a1a18;font-size:var(--text-xs);font-family:inherit;outline:none;vertical-align:middle;margin:3px 3px 3px 0}
+.pill-input::placeholder{color:var(--text3)}
+input::placeholder,textarea::placeholder{font-size:var(--text-sm);color:var(--text3)}
+
+.img-tag-wrap{position:relative;display:inline-block}
+.img-tag-wrap .img-hover-preview{display:none;position:absolute;bottom:calc(100% + 8px);left:0;z-index:50;border-radius:var(--r);border:1px solid var(--border2);box-shadow:0 4px 16px rgba(0,0,0,0.15);max-width:200px;max-height:160px;object-fit:cover}
+.img-tag-wrap:hover .img-hover-preview{display:block}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.modal{background:var(--bg);border-radius:var(--rl);padding:48px 42px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+.modal-title{font-size:var(--text-lg);font-weight:600;margin-bottom:4px}
+.modal-sub{font-size:var(--text-sm);color:var(--text2);margin-bottom:1.25rem;line-height:1.6}
+.modal-close{position:absolute;top:20px;right:18px;background:none;border:none;font-size:var(--text-md);cursor:pointer;color:var(--text3);line-height:1;padding:4px}
+.modal-close:hover{color:var(--text)}
+.obs-card{background:var(--teal-l);border:1px solid var(--teal-m);border-radius:var(--r);padding:16px;margin-bottom:1rem;font-size:var(--text-base);color:#1a1a18;line-height:1.7;font-style:italic}
+
+.custom-select{position:relative;width:100%}
+.custom-select-trigger{width:100%;font-size:var(--text-sm);padding:9px 14px 9px 10px;border:0.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);font-family:inherit;line-height:1.5;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.custom-select-trigger .cs-arrow{font-size:var(--text-xs);color:var(--text3);margin-left:8px;margin-right:0;flex-shrink:0;transition:transform 0.2s}
+.custom-select-trigger.open{border-color:var(--teal)}
+.custom-select-trigger.open .cs-arrow{transform:rotate(180deg)}
+.custom-select-trigger .cs-placeholder{color:var(--text3);font-size:var(--text-sm)}
+.custom-select-dropdown{display:none;position:absolute;top:calc(100% + 2px);left:0;right:0;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);z-index:100;overflow:hidden}
+.custom-select-dropdown.open{display:block}
+.custom-select-option{padding:6px 12px;font-size:var(--text-sm);color:var(--text);cursor:pointer;transition:background 0.1s}
+.custom-select-option:hover{background:var(--teal-l)}
+.custom-select-option.selected{color:var(--teal);font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- ===== FULLSCREEN SPLASH ===== -->
+<div class="splash" id="splash">
+  <div class="splash-inner">
+    <div class="hiw-frame" style="margin-bottom:1rem">
+      <div style="padding:48px 42px">
+        <p class="sub" style="color:#1a1a18;margin-bottom:6px;margin-top:6px;font-size:var(--text-lg);font-weight:600;line-height:1.3;margin-bottom:12px">Help the Product Team see the full picture</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:1rem">Whether you're on calls, handling messages, or spotting patterns in data — this form captures what you've observed and gets it in front of the Product Team. What you notice shapes what we build.</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:6px;font-weight:600">What's worth submitting</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:4px">Open this form when:</p>
+        <ul style="margin:0 0 1rem 1.2rem;padding:0;color:#1a1a18;font-size:var(--text-base);line-height:1.7">
+          <li>you've seen or heard the same issue more than once</li>
+          <li>something worked really well and you want to make sure we protect it</li>
+          <li>something took longer, broke down, or needed a workaround</li>
+          <li>someone was noticeably more frustrated, confused, or delighted than expected</li>
+          <li>there's a gap between what people expect and what we offer</li>
+          <li>you finished a call, meeting, or task thinking "someone should know about this"</li>
+        </ul>
+        <p class="sub" style="color:#1a1a18;margin-bottom:1.25rem">A hunch is enough — you don't need evidence to submit.</p>
+        <p style="font-size:var(--text-base);font-weight:600;margin-bottom:6px;color:#1a1a18">The form steps</p><p class="sub" style="color:#1a1a18;margin-bottom:1.25rem">Customer → Goal → Result → Feeling → Evidence</p>
+        <div style="margin-top:1.25rem;margin-bottom:1.25rem;border:1px solid var(--teal-m);border-radius:var(--r);padding:14px 28px;background:#ffffff;width:fit-content">
+          <div class="flabel" style="color:#1a1a18;margin-bottom:6px">What the Product Team will see</div>
+          <div class="ftext" style="color:#1a1a18"><span class="formula-tag">Customer</span> tried to <span class="formula-tag">Goal</span>, ended up <span class="formula-tag">Result</span>, feeling <span class="formula-tag">Emotion</span>.</div>
+        </div>
+        <p class="sub" style="color:#1a1a18;margin-bottom:6px;font-weight:600">What happens next</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:0">We look for patterns across all submissions. The more we see on the same topic, the higher it gets prioritised.</p>
+      </div>
+    </div>
+
+    <div class="splash-cta">
+      <button class="btn-cta" onclick="startExercise()">Start →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN LAYOUT (hidden until splash dismissed) ===== -->
+<div class="page hidden" id="main-page">
+
+  <!-- LEFT: progress + steps -->
+  <div class="left-col">
+    <div class="progress-wrap" id="progress-wrap" style="position:relative;display:flex;align-items:center;gap:10px">
+      <button onmouseenter="openHiwModal()" style="flex-shrink:0;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><mask id="mi2" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#D9D9D9"/></mask><g mask="url(#mi2)"><path d="M11.25 16.75H12.75V11H11.25V16.75ZM12.573 9.05625C12.7295 8.90142 12.8077 8.70958 12.8077 8.48075C12.8077 8.25192 12.7303 8.06008 12.5755 7.90525C12.4207 7.75058 12.2288 7.67325 12 7.67325C11.7712 7.67325 11.5793 7.75058 11.4245 7.90525C11.2697 8.06008 11.1923 8.25192 11.1923 8.48075C11.1923 8.70958 11.2705 8.90142 11.427 9.05625C11.5833 9.21108 11.7743 9.2885 12 9.2885C12.2257 9.2885 12.4167 9.21108 12.573 9.05625ZM12.0017 21.5C10.6877 21.5 9.45267 21.2507 8.2965 20.752C7.14033 20.2533 6.13467 19.5766 5.2795 18.7218C4.42433 17.8669 3.74725 16.8617 3.24825 15.706C2.74942 14.5503 2.5 13.3156 2.5 12.0017C2.5 10.6877 2.74933 9.45267 3.248 8.2965C3.74667 7.14033 4.42342 6.13467 5.27825 5.2795C6.13308 4.42433 7.13833 3.74725 8.294 3.24825C9.44967 2.74942 10.6844 2.5 11.9983 2.5C13.3123 2.5 14.5473 2.74933 15.7035 3.248C16.8597 3.74667 17.8653 4.42342 18.7205 5.27825C19.5757 6.13308 20.2528 7.13833 20.7518 8.294C21.2506 9.44967 21.5 10.6844 21.5 11.9983C21.5 13.3123 21.2507 14.5473 20.752 15.7035C20.2533 16.8597 19.5766 17.8653 18.7218 18.7205C17.8669 19.5757 16.8617 20.2528 15.706 20.7518C14.5503 21.2506 13.3156 21.5 12.0017 21.5ZM12 20C14.2333 20 16.125 19.225 17.675 17.675C19.225 16.125 20 14.2333 20 12C20 9.76667 19.225 7.875 17.675 6.325C16.125 4.775 14.2333 4 12 4C9.76667 4 7.875 4.775 6.325 6.325C4.775 7.875 4 9.76667 4 12C4 14.2333 4.775 16.125 6.325 17.675C7.875 19.225 9.76667 20 12 20Z" fill="#0015FF" fill-opacity="1"/></g></svg></button>
+      <div id="progress" class="progress-bar" style="flex:1"></div>
+    </div>
+    <div class="exercise" id="exercise">
+      <div id="stage"></div>
+    </div>
+  </div>
+
+  </div>
+</div>
+
+
+
+<!-- ===== EVIDENCE INFO MODAL ===== -->
+<div class="modal-overlay hidden" id="ev-info-modal" onclick="if(event.target===this)document.getElementById('ev-info-modal').classList.add('hidden')" onmouseleave="document.getElementById('ev-info-modal').classList.add('hidden')">
+  <div class="modal" style="max-width:500px;padding:0;overflow-y:auto;max-height:90vh">
+    <div class="hiw-frame" style="margin-bottom:0">
+      <div style="padding:48px 42px;position:relative">
+        <button class="modal-close" onclick="document.getElementById('ev-info-modal').classList.add('hidden')">✕</button>
+        <p class="sub" style="color:#1a1a18;margin-bottom:15px;font-size:var(--text-lg);font-weight:600;line-height:1.3">What counts as evidence?</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:8px"><span style="font-weight:600">Best</span> — a direct quote, a link to customer call recordings (Aircall, Fathom), a HubSpot deal link, or a screenshot (the more sources, the better!)</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:8px"><span style="font-weight:600">Good</span> — a customer review, a message thread, or a session recording.</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:8px"><span style="font-weight:600">Also useful</span> — a pattern you've noticed across multiple interactions, even without a specific piece of evidence.</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:0"><span style="font-weight:600">Still worth submitting</span> — a hunch or instinct, but make sure to explain why you think it's worth flagging.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HIW MODAL ===== -->
+<div class="modal-overlay hidden" id="hiw-modal" onclick="if(event.target===this)closeHiwModal()" onmouseleave="closeHiwModal()">
+  <div class="modal" style="max-width:680px;padding:0;overflow-y:auto;max-height:90vh">
+    <div class="hiw-frame" style="margin-bottom:0">
+      <div style="padding:48px 42px;position:relative">
+        <button class="modal-close" onclick="closeHiwModal()">✕</button>
+        <p class="sub" style="color:#1a1a18;font-size:var(--text-lg);font-weight:600;line-height:1.3;margin-bottom:12px">Help the Product Team see the full picture</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:1rem">Whether you're on calls, handling messages, or spotting patterns in data — this form captures what you've observed and gets it in front of the Product Team. What you notice shapes what we build.</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:6px;font-weight:600">What's worth submitting</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:4px">Open this form when:</p>
+        <ul style="margin:0 0 1rem 1.2rem;padding:0;color:#1a1a18;font-size:var(--text-base);line-height:1.7">
+          <li>you've seen or heard the same issue more than once</li>
+          <li>something worked really well and you want to make sure we protect it</li>
+          <li>something took longer, broke down, or needed a workaround</li>
+          <li>someone was noticeably more frustrated, confused, or delighted than expected</li>
+          <li>there's a gap between what people expect and what we offer</li>
+          <li>you finished a call, meeting, or task thinking "someone should know about this"</li>
+        </ul>
+        <p class="sub" style="color:#1a1a18;margin-bottom:1.25rem">A hunch is enough — you don't need evidence to submit.</p>
+        <p style="font-size:var(--text-base);font-weight:600;margin-bottom:6px;color:#1a1a18">The form steps</p><p class="sub" style="color:#1a1a18;margin-bottom:1.25rem">Customer → Goal → Result → Feeling → Evidence</p>
+        <div style="margin-top:1.25rem;margin-bottom:1.25rem;border:1px solid var(--teal-m);border-radius:var(--r);padding:14px 28px;background:#ffffff;width:fit-content">
+          <div class="flabel" style="color:#1a1a18;margin-bottom:6px">What the Product Team will see</div>
+          <div class="ftext" style="color:#1a1a18"><span class="formula-tag">Customer</span> tried to <span class="formula-tag">Goal</span>, ended up <span class="formula-tag">Result</span>, feeling <span class="formula-tag">Emotion</span>.</div>
+        </div>
+        <p class="sub" style="color:#1a1a18;margin-bottom:6px;font-weight:600">What happens next</p>
+        <p class="sub" style="color:#1a1a18;margin-bottom:0">We look for patterns across all submissions. The more we see on the same topic, the higher it gets prioritised.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OBSERVATION MODAL ===== -->
+<div class="modal-overlay hidden" id="obs-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" style="padding:0;overflow:visible">
+    <div style="padding:40px 42px 24px;position:relative;overflow-y:auto;max-height:90vh">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Your signal</div>
+    <div class="modal-sub">Generated from your answers. Edit if needed, then submit.</div>
+    <div id="obs-loading" style="text-align:center;padding:2rem;color:var(--text2);font-size:var(--text-sm)">Generating your signal<span class="dots"></span></div>
+    <div id="obs-content" style="display:none">
+      <textarea id="final-hyp" style="min-height:80px;margin-bottom:1.25rem;font-style:italic;font-size:var(--text-base)"></textarea>
+      <div class="card-label" style="margin-bottom:6px">Tags</div>
+      <div class="tag-row" id="tag-row" style="margin-bottom:1rem"></div>
+      <div id="obs-attachments" style="margin-bottom:1rem;font-size:var(--text-xs);color:var(--text2);display:flex;flex-wrap:wrap;gap:8px"></div>
+      <div id="obs-more-info" style="display:none;margin-bottom:1.25rem;display:flex;flex-direction:column;gap:8px">
+        <div id="ctx-who-wrap" style="display:none"><div style="font-size:var(--text-xs);font-weight:600;color:var(--text2);margin-bottom:3px">Customer context</div><textarea id="ctx-who" rows="1" style="min-height:unset;resize:vertical;overflow:hidden" oninput="state.whoContext=this.value"></textarea></div>
+        <div id="ctx-beh-wrap" style="display:none"><div style="font-size:var(--text-xs);font-weight:600;color:var(--text2);margin-bottom:3px">Goal context</div><textarea id="ctx-beh" rows="1" style="min-height:unset;resize:vertical;overflow:hidden" oninput="state.behContext=this.value"></textarea></div>
+        <div id="ctx-out-wrap" style="display:none"><div style="font-size:var(--text-xs);font-weight:600;color:var(--text2);margin-bottom:3px">Result context</div><textarea id="ctx-out" rows="1" style="min-height:unset;resize:vertical;overflow:hidden" oninput="state.outContext=this.value"></textarea></div>
+        <div id="ctx-more-wrap" style="display:none"><div style="font-size:var(--text-xs);font-weight:600;color:var(--text2);margin-bottom:3px">More info</div><textarea id="ctx-more" rows="1" style="min-height:unset;resize:vertical;overflow:hidden" oninput="state.evidenceMore=this.value"></textarea></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:1.25rem">
+        <button class="btn-s" onclick="closeModal()">← Back</button>
+        <button class="btn-p" onclick="submitHyp()">Submit →</button>
+      </div>
+    </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API="https://api.anthropic.com/v1/messages";
+const state={step:0,team:'',name:'',evidenceMore:'',who:'',whoContext:'',whoTags:[],whoCustom:false,behaviour:'',behContext:'',behTags:[],behCustom:false,behCustomText:'',outCustom:false,outCustomText:'',outContext:'',feelings:[],feelingSource:'',frequency:'',evidence:'',evidenceUrl:'',evidenceImg:null,evidenceImgName:'',outcome:'',outcomeTags:[],generatedHyps:[]};
+const feelings=['😤 Frustrated','😕 Confused','😳 Embarrassed','😞 Let down','😰 Anxious','😣 Stuck','😡 Angry','😲 Surprised','😊 Delighted','😌 Relieved'];
+const feelingSources=["It's a hunch","I have a quote, HubSpot link, Aircall link, or recording (paste below)"];
+const frequencyLevels=[{label:'Once or twice',sub:'A one-off or two'},{label:'A few times',sub:'Starting to notice a pattern'},{label:'Regularly',sub:'Comes up consistently'}];
+
+
+
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):''}
+function getSourceTag(s){if(!s)return'unknown';if(s.includes('paste below'))return'has evidence';return'hunch'}
+function fill(id,val){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const capitalised=val.charAt(0).toUpperCase()+val.slice(1);
+  el.value=capitalised;
+}
+function confirmWhoCustom(){
+  const el=document.getElementById('who-custom-input-pill');
+  if(el){const v=el.innerText.replace('+ Add your own','').trim();state.whoCustomText=v||'';if(!state.whoCustomText)state.whoCustom=false;}
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+}
+function confirmBehCustom(){
+  const el=document.getElementById('beh-custom-input-pill');
+  if(el){const v=el.innerText.replace('+ Add your own','').trim();state.behCustomText=v||'';if(!state.behCustomText)state.behCustom=false;}
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+}
+function confirmOutCustom(){
+  const el=document.getElementById('out-custom-input-pill');
+  if(el){const v=el.innerText.replace('+ Add your own','').trim();state.outCustomText=v||'';if(!state.outCustomText)state.outCustom=false;}
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+}
+function toggleWhoCustom(){
+  saveContexts();
+  if(state.whoCustom&&state.whoCustomText){state.whoCustomText="";}
+  else{state.whoCustom=!state.whoCustom;}
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+  if(state.whoCustom){const el=document.getElementById('who-custom-input-pill');if(el){el.focus();if(el.innerText.trim()==='+ Add your own'){el.innerText='';}const r=document.createRange();const s=window.getSelection();r.selectNodeContents(el);r.collapse(false);s.removeAllRanges();s.addRange(r);}}
+}
+function toggleBehCustom(){
+  saveContexts();
+  if(state.behCustom&&state.behCustomText){state.behCustomText="";}
+  else{state.behCustom=!state.behCustom;}
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+  if(state.behCustom){const el=document.getElementById('beh-custom-input-pill');if(el){el.focus();if(el.innerText.trim()==='+ Add your own'){el.innerText='';}const r=document.createRange();const s=window.getSelection();r.selectNodeContents(el);r.collapse(false);s.removeAllRanges();s.addRange(r);}}
+}
+function toggleOutCustom(){
+  saveContexts();
+  if(state.outCustom&&state.outCustomText){state.outCustomText="";}
+  else{state.outCustom=!state.outCustom;}
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+  if(state.outCustom){const el=document.getElementById('out-custom-input-pill');if(el){el.focus();if(el.innerText.trim()==='+ Add your own'){el.innerText='';}const r=document.createRange();const s=window.getSelection();r.selectNodeContents(el);r.collapse(false);s.removeAllRanges();s.addRange(r);}}
+}
+
+function addLink(val){
+  val=val.trim();
+  if(!val)return;
+  const more=document.getElementById('ev-more');if(more)state.evidenceMore=more.value;
+  const existing=(state.evidenceUrl||'').split('\n').filter(l=>l.trim());
+  if(existing.includes(val))return;
+  existing.push(val);
+  state.evidenceUrl=existing.join('\n');
+  const input=document.getElementById('link-text-input');
+  if(input)input.value='';
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(()=>{const el=document.getElementById('link-text-input');if(el)el.focus();checkReady();},0);
+}
+function removeLink(i){
+  const more=document.getElementById('ev-more');if(more)state.evidenceMore=more.value;
+  const links=(state.evidenceUrl||'').split('\n').filter(l=>l.trim());
+  links.splice(i,1);
+  state.evidenceUrl=links.join('\n');
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+}
+
+function saveContexts(){
+  const whoIn=document.getElementById('who-in');if(whoIn)state.whoContext=whoIn.value;
+  const behIn=document.getElementById('beh-in');if(behIn)state.behContext=behIn.value;
+  const outIn=document.getElementById('out-in');if(outIn)state.outContext=outIn.value;
+}
+function toggleWhoTag(t){
+  saveContexts();
+  const i=state.whoTags.indexOf(t);
+  if(i>-1){state.whoTags.splice(i,1);}
+  else{state.whoTags.push(t);}
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+}
+function toggleOutcomeTag(t){
+  saveContexts();
+  const i=state.outcomeTags.indexOf(t);
+  if(i>-1)state.outcomeTags.splice(i,1);
+  else state.outcomeTags.push(t);
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+}
+function toggleBehTag(t){
+  saveContexts();
+  const i=state.behTags.indexOf(t);
+  if(i>-1)state.behTags.splice(i,1);
+  else state.behTags.push(t);
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+}
+function selectFeeling(f){const i=state.feelings.indexOf(f);if(i>-1)state.feelings.splice(i,1);else state.feelings.push(f);document.querySelectorAll('.feeling-btn').forEach(b=>b.classList.toggle('selected',state.feelings.includes(b.dataset.val)));checkReady();}
+function selectSource(el,s){
+  if(state.feelingSource===s){
+    state.feelingSource='';
+    el.classList.remove('selected');
+    const img=document.getElementById('img-upload-section');
+    if(img)img.style.display='none';
+    checkReady();return;
+  }
+  state.feelingSource=s;
+  if(s!=='I have a quote, HubSpot link, Aircall link, or recording (paste below)'){
+    state.evidenceUrl='';
+    state.evidenceImg=null;
+    state.evidenceImgName='';
+    const urlField=document.getElementById('ev-url');
+    if(urlField)urlField.value='';
+  }
+  document.querySelectorAll('.source-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  const img=document.getElementById('img-upload-section');
+  if(img){img.style.display=s==='I have a quote, HubSpot link, Aircall link, or recording (paste below)'?'block':'none';if(img.style.display==='block'){img.style.animation='slide-down 0.2s ease forwards';}};
+  checkReady();
+}
+function selectFreq(el,f){
+  if(state.frequency===f){state.frequency='';el.classList.remove('selected');checkReady();return;}
+  state.frequency=f;document.querySelectorAll('.freq-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');checkReady();
+}
+function toggleTeamDropdown(){
+  const trigger=document.getElementById('team-trigger');
+  const dropdown=document.getElementById('team-dropdown');
+  if(!trigger||!dropdown)return;
+  trigger.classList.toggle('open');
+  dropdown.classList.toggle('open');
+}
+function selectTeam(t){
+  state.team=t;
+  const input=document.getElementById('team-sel');
+  const label=document.getElementById('team-label');
+  const trigger=document.getElementById('team-trigger');
+  const dropdown=document.getElementById('team-dropdown');
+  if(input)input.value=t;
+  if(label){label.textContent=t;label.classList.remove('cs-placeholder')}
+  if(trigger)trigger.classList.remove('open');
+  if(dropdown)dropdown.classList.remove('open');
+  document.querySelectorAll('#team-dropdown .custom-select-option').forEach(o=>o.classList.toggle('selected',o.textContent===t));
+  checkReady();
+}
+// Close dropdown on outside click
+document.addEventListener('click',function(e){
+  const cs=document.getElementById('team-custom-select');
+  if(cs&&!cs.contains(e.target)){
+    const trigger=document.getElementById('team-trigger');
+    const dropdown=document.getElementById('team-dropdown');
+    if(trigger)trigger.classList.remove('open');
+    if(dropdown)dropdown.classList.remove('open');
+  }
+});
+function clearImg(){state.evidenceImg=null;const p=document.getElementById('ev-img-preview');if(p){p.style.display='none';p.innerHTML=''}const i=document.getElementById('ev-img');if(i)i.value=''}
+function handleImgUpload(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    state.evidenceImg=e.target.result;
+    state.evidenceImgName=file.name;
+    const p=document.getElementById('ev-img-preview');
+    if(p){p.style.display='block';p.innerHTML=`<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border2);border-radius:4px;font-size:var(--text-xs);color:var(--text2);background:var(--bg2)">📎 ${file.name}<button onclick="clearImg()" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:var(--text-base);line-height:1;padding:0;margin-left:2px">×</button></span>`}
+  };
+  reader.readAsDataURL(file);
+}
+
+
+
+
+const stepNames=['About you','Customer','Goal','Result','Feeling','Evidence'];
+const steps=[
+  {
+    id:'intro',
+    render(){return`
+      <div class="step-title">About you</div>
+      <div class="card">
+        <div class="card-label">Name</div>
+        <input type="text" id="name-in" placeholder="Your name" value="${state.name}" oninput="checkReady()" style="margin-bottom:1rem"/>
+        <div class="card-label" style="margin-top:4px">Your team</div>
+        <input type="hidden" id="team-sel" value="${state.team}"/>
+        <div class="custom-select" id="team-custom-select">
+          <div class="custom-select-trigger" id="team-trigger" onclick="toggleTeamDropdown()">
+            <span id="team-label" class="${state.team?'':'cs-placeholder'}">${state.team||'Select your team...'}</span>
+            <span class="cs-arrow">▼</span>
+          </div>
+          <div class="custom-select-dropdown" id="team-dropdown">
+            ${['Angels','Sales','Marketing','Finance','Operations','Partnerships','Compliance','Product','Senior Management'].map(t=>`<div class="custom-select-option${state.team===t?' selected':''}" onclick="selectTeam('${t}')">${t}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="btn-row"><span></span><button class="btn-p" id="next-btn" onclick="next()">Next →</button></div>`},
+    onNext(){
+      const t=document.getElementById('team-sel').value;
+      if(!t){const el=document.getElementById('team-trigger');if(el)el.classList.add('field-error');setTimeout(()=>{if(el)el.classList.remove('field-error')},1500);return false}
+      state.team=t;
+      const nameIn=document.getElementById('name-in');const nameVal=nameIn?nameIn.value.trim():'';
+      if(!nameVal){const el=document.getElementById('name-in');if(el){el.classList.add('field-error');setTimeout(()=>el.classList.remove('field-error'),1500);}return false}
+      state.name=nameVal;
+      return true;
+    }
+  },
+  {
+    id:'who',
+    render(){
+      const whoTags=['Customer','Lead','Aura employee','Family/friend','At-need','Funeral plan','At-Need Fulfilment','Attended','Unattended'];
+      const pillsHtml=whoTags.map(t=>state.whoTags.includes(t)
+        ?`<span class="pill pill-selected" onclick="toggleWhoTag('${t}')">${t} ×</span>`
+        :`<span class="pill" onclick="toggleWhoTag('${t}')">${t}</span>`
+      ).join('');
+      const addOwn=!state.whoCustom
+        ?`<span class="pill-add" onclick="toggleWhoCustom()">+ Add your own</span>`
+        :state.whoCustomText
+          ?`<span class="pill pill-selected" onclick="toggleWhoCustom()">${state.whoCustomText} ×</span>`
+          :`<span class="pill-add" id="who-custom-input-pill" contenteditable="true" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmWhoCustom()}" onblur="confirmWhoCustom()" style="outline:none;cursor:text;min-width:20px"></span>`;
+      return`
+      <div class="step-title">Who is this about?</div>
+      <div class="step-desc">The individual(s) you had in mind. This could be someone you spoke to, messaged, or someone else's call that you listened to.</div>
+      <div style="font-size:var(--text-xs);color:var(--text3);margin-bottom:2px">Select all that apply</div>
+      <div style="margin-bottom:12px">${pillsHtml}${addOwn}</div>
+      <div class="card-label" style="margin-top:18px;margin-bottom:6px">Additional context <span style="font-weight:400;color:var(--text3)">(optional)</span></div>
+      <textarea id="who-in" placeholder="Tell us more..." style="min-height:44px">${state.whoContext||''}</textarea>
+      <div class="btn-row"><button class="btn-s" onclick="prev()">← Back</button><button class="btn-p" id="next-btn" onclick="next()">Next →</button></div>`;},
+    onNext(){
+      const customVal=state.whoCustomText||'';
+      const contextVal=document.getElementById('who-in')?document.getElementById('who-in').value.trim():'';
+      if(state.whoTags.length===0&&!customVal){document.querySelectorAll('.pill,.pill-add').forEach(p=>p.classList.add('field-error'));setTimeout(()=>document.querySelectorAll('.pill,.pill-add').forEach(p=>p.classList.remove('field-error')),1500);return false}
+      state.whoContext=contextVal;
+      state.who=[state.whoTags[0]||customVal,contextVal].filter(Boolean).join(' — ');
+      return true;
+    }
+  },
+  {
+    id:'behaviour',
+    render(){
+      const behTags=['Understand the price','Buy or arrange online','Understand attended vs unattended','Find a local crematorium',"Understand what's included in our offering",'Gather more information'];
+      const pillsHtml=behTags.map(t=>state.behTags.includes(t)
+        ?`<span class="pill pill-selected" onclick="toggleBehTag('${t.replace(/'/g,"\\'")}')"> ${t} ×</span>`
+        :`<span class="pill" onclick="toggleBehTag('${t.replace(/'/g,"\\'")}')"> ${t}</span>`
+      ).join('');
+      const addOwn=!state.behCustom
+        ?`<span class="pill-add" onclick="toggleBehCustom()">+ Add your own</span>`
+        :state.behCustomText
+          ?`<span class="pill pill-selected" onclick="toggleBehCustom()">${state.behCustomText} ×</span>`
+          :`<span class="pill-add" id="beh-custom-input-pill" contenteditable="true" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmBehCustom()}" onblur="confirmBehCustom()" style="outline:none;cursor:text;min-width:20px"></span>`;
+      return`
+      <div class="step-title">What did they do or try to do?</div>
+      <div class="step-desc">An action, a request, something they avoided or a pattern you spotted.</div>
+      <div style="font-size:var(--text-xs);color:var(--text3);margin-bottom:2px">Select all that apply</div>
+      <div style="margin-bottom:12px">${pillsHtml}${addOwn}</div>
+      <div class="card-label" style="margin-top:18px;margin-bottom:6px">Additional context <span style="font-weight:400;color:var(--text3)">(optional)</span></div>
+      <textarea id="beh-in" placeholder="Tell us more..." style="min-height:44px">${state.behContext||''}</textarea>
+      <div class="btn-row"><button class="btn-s" onclick="prev()">← Back</button><button class="btn-p" id="next-btn" onclick="next()">Next →</button></div>`;},
+    onNext(){
+      const custom=state.behCustomText||'';
+      const context=document.getElementById('beh-in')?document.getElementById('beh-in').value.trim():'';
+      if(state.behTags.length===0&&!custom){document.querySelectorAll('.pill,.pill-add').forEach(p=>p.classList.add('field-error'));setTimeout(()=>document.querySelectorAll('.pill,.pill-add').forEach(p=>p.classList.remove('field-error')),1500);return false}
+      state.behContext=context;
+      state.behaviour=[...state.behTags,custom,context].filter(Boolean).join(' — ');
+      return true;
+    }
+  },
+  {
+    id:'outcome',
+    render(){
+      const outTags=["Dropped off and didn't convert",'Chose a competitor','Got confused by our products','Asked the same question again','Went quiet','Contacted us to clarify'];
+      const pillsHtml=outTags.map(t=>state.outcomeTags.includes(t)
+        ?`<span class="pill pill-selected" onclick="toggleOutcomeTag('${t.replace(/'/g,"\\'")}')"> ${t} ×</span>`
+        :`<span class="pill" onclick="toggleOutcomeTag('${t.replace(/'/g,"\\'")}')"> ${t}</span>`
+      ).join('');
+      const addOwn=!state.outCustom
+        ?`<span class="pill-add" onclick="toggleOutCustom()">+ Add your own</span>`
+        :state.outCustomText
+          ?`<span class="pill pill-selected" onclick="toggleOutCustom()">${state.outCustomText} ×</span>`
+          :`<span class="pill-add" id="out-custom-input-pill" contenteditable="true" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmOutCustom()}" onblur="confirmOutCustom()" style="outline:none;cursor:text;min-width:20px"></span>`;
+      return`
+      <div class="step-title">What did they end up doing?</div>
+      <div style="font-size:var(--text-xs);color:var(--text3);margin-top:16px;margin-bottom:2px">Select all that apply</div>
+      <div style="margin-bottom:12px">${pillsHtml}${addOwn}</div>
+      <div class="card-label" style="margin-top:18px;margin-bottom:6px">Additional context <span style="font-weight:400;color:var(--text3)">(optional)</span></div>
+      <textarea id="out-in" placeholder="Tell us more..." style="min-height:44px">${state.outContext||''}</textarea>
+      <div class="btn-row"><button class="btn-s" onclick="prev()">← Back</button><button class="btn-p" id="next-btn" onclick="next()">Next →</button></div>`;},
+    onNext(){
+      const outCustom=state.outCustomText||'';
+      const context=document.getElementById('out-in')?document.getElementById('out-in').value.trim():'';
+      if(state.outcomeTags.length===0&&!outCustom){document.querySelectorAll('.pill,.pill-add').forEach(p=>p.classList.add('field-error'));setTimeout(()=>document.querySelectorAll('.pill,.pill-add').forEach(p=>p.classList.remove('field-error')),1500);return false}
+      state.outContext=context;
+      state.outcome=[...state.outcomeTags,outCustom,context].filter(Boolean).join(' — ');
+      return true;
+    }
+  },
+  {
+    id:'feeling',
+    render(){
+      const positives=['😊 Delighted','😌 Relieved'];
+      const fBtns=feelings.map(f=>`<div class="btn-sel feeling-btn${positives.includes(f)?' positive':''}${state.feelings.includes(f)?' selected':''}" data-val="${f}" onclick="selectFeeling('${f}')">${f}</div>`).join('');
+      return`
+      <div class="step-title">How did they feel?</div>
+      <div style="font-size:var(--text-xs);color:var(--text3);margin-top:16px;margin-bottom:2px">Select all that apply</div>
+      <div class="grid2">${fBtns}</div>
+      <div class="btn-row"><button class="btn-s" onclick="prev()">← Back</button><button class="btn-p" id="next-btn" onclick="next()">Next →</button></div>`},
+    onNext(){
+      if(!state.feelings||state.feelings.length===0){document.querySelectorAll('.feeling-btn').forEach(p=>p.classList.add('field-error'));setTimeout(()=>document.querySelectorAll('.feeling-btn').forEach(p=>p.classList.remove('field-error')),1500);return false}
+      return true;
+    }
+  },{
+    id:'evidence',
+    render(){
+      const uploadSection=`<div id="img-upload-section" style="margin-top:8px;display:${state.feelingSource==='I have a quote, HubSpot link, Aircall link, or recording (paste below)'?'block':'none'}"><div style="display:grid;grid-template-columns:1fr auto;gap:12px"><div><div style="font-size:var(--text-xs);color:var(--text2);margin-bottom:4px">Paste links and text</div><div class="link-input-wrap" id="link-tag-wrap" onclick="document.getElementById('link-text-input').focus()">
+  ${(state.evidenceUrl||'').split('\n').filter(l=>l.trim()).map((l,i)=>`<span class='link-tag'>🔗 ${l.trim().replace(/^https?:\/\//,'').substring(0,30)}${l.length>30?'…':''}<button onclick="removeLink(${i})">×</button></span>`).join('')}
+  <input type="text" id="link-text-input" placeholder="${!(state.evidenceUrl||'').trim()?'Paste a link or text and press Enter to add':''}" onkeydown="if(event.key==='Enter'||event.key===','){event.preventDefault();const v=this.value;this.value='';addLink(v);}" onblur="const v=this.value.trim();if(v){this.value='';addLink(v);}"/>
+</div></div><div style="display:flex;flex-direction:column;align-items:flex-start"><div style="font-size:var(--text-xs);color:var(--text2);margin-bottom:4px">Attach an image</div><label style="display:flex;align-items:center;justify-content:center;padding:0 14px;border:0.5px dashed var(--border2);border-radius:var(--r);background:var(--bg);color:var(--text2);font-size:var(--text-sm);cursor:pointer;height:38px;font-size:var(--text-xs);box-sizing:border-box;white-space:nowrap;width:auto;padding:0 20px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);font-family:inherit;font-weight:500;color:var(--text)">${state.evidenceImg?'Change image':'Choose file'}<input type="file" id="ev-img" accept="image/*" onchange="handleImgUpload(this)" style="display:none"/></label></div></div><div id="ev-img-preview" style="margin-top:8px;display:${state.evidenceImg?'block':'none'}">${state.evidenceImg?`<span class='img-tag-wrap'><span style='display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border2);border-radius:4px;font-size:var(--text-xs);color:var(--text2);background:var(--bg2)'>📎 ${state.evidenceImgName||'Image'}<button onclick='clearImg()' style='background:none;border:none;cursor:pointer;color:var(--text3);font-size:var(--text-base);line-height:1;padding:0;margin-left:2px'>×</button></span><img src='${state.evidenceImg}' class='img-hover-preview'/></span>`:''}</div></div>`;
+      
+      const sBtns=`<div style="display:flex;flex-direction:column;gap:6px"><div class="btn-sel left source-btn${state.feelingSource===feelingSources[0]?' selected':''}" onclick="selectSource(this,'${feelingSources[0].replace(/'/g,"\\'")}')"> ${feelingSources[0]}</div><div class="btn-sel left source-btn${state.feelingSource===feelingSources[1]?' selected':''}" onclick="selectSource(this,'${feelingSources[1].replace(/'/g,"\\'")}')"> ${feelingSources[1]}</div>${uploadSection}</div>`;      const freqBtns=frequencyLevels.map(c=>`<div class="btn-sel left freq-btn${state.frequency===c.label?' selected':''}" onclick="selectFreq(this,'${c.label}')"><div style="font-weight:500">${c.label}</div><div class="sub">${c.sub}</div></div>`).join('');
+      return`
+      <div style="display:flex;align-items:flex-start;gap:4px;margin-bottom:4px"><div class="step-title" style="margin-bottom:0">Evidence</div><span onmouseenter="document.getElementById('ev-info-modal').classList.remove('hidden')" style="font-size:8px;font-weight:400;color:#0015FF;border:1px solid #0015FF;border-radius:20px;padding:0px 6px;cursor:pointer;user-select:none;white-space:nowrap;position:relative;top:-4px;opacity:0.7;transition:opacity 0.15s" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.7'">What counts?</span></div>
+      <div class="card">
+        <div class="step-title">What evidence exists?</div>
+        <div style="display:flex;flex-direction:column;gap:0">${sBtns}</div>
+      </div>
+      <div class="card">
+        <div class="step-title">How often have you seen this signal?</div>
+        <div style="display:flex;flex-direction:column;gap:6px">${freqBtns}</div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="margin-bottom:6px">More info <span style="font-weight:400;color:var(--text3)">(optional)</span></div>
+        <textarea id="ev-more" placeholder="Anything else the Product Team should know..." style="min-height:60px">${state.evidenceMore||''}</textarea>
+      </div>
+      <div id="preflight-msg" style="display:none;margin-top:8px;padding:9px 12px;background:#fff0ee;border:1px solid #f5b8b0;border-radius:var(--r);font-size:var(--text-sm);color:var(--red)">Something went wrong collecting your answers — please go back and check your selections on the Goal, Result, and Feeling steps.</div>
+      <div class="btn-row"><button class="btn-s" onclick="prev()">← Back</button><button class="btn-p" id="next-btn" onclick="next()">Generate signal →</button></div>`},
+    onNext(){
+      if(!state.feelingSource){document.querySelectorAll('.source-btn').forEach(p=>p.classList.add('field-error'));setTimeout(()=>document.querySelectorAll('.source-btn').forEach(p=>p.classList.remove('field-error')),1500);return false}
+      if(state.feelingSource==='I have a quote, HubSpot link, Aircall link, or recording (paste below)'){
+        const url=state.evidenceUrl.trim();
+        if(!url&&!state.evidenceImg){const el=document.getElementById('link-tag-wrap');if(el)el.classList.add('field-error');setTimeout(()=>{if(el)el.classList.remove('field-error')},1500);return false}
+      }
+      if(!state.frequency){document.querySelectorAll('.freq-btn').forEach(p=>p.classList.add('field-error'));setTimeout(()=>document.querySelectorAll('.freq-btn').forEach(p=>p.classList.remove('field-error')),1500);return false}
+      state.evidenceMore=document.getElementById('ev-more')?document.getElementById('ev-more').value.trim():'';
+      // Pre-flight: verify enough data exists to build the sentence before opening the modal
+      const behCheck=[...state.behTags,...(state.behCustomText?[state.behCustomText]:[])];
+      const outCheck=[...state.outcomeTags,...(state.outCustomText?[state.outCustomText]:[])];
+      if(!behCheck.length||!outCheck.length||!state.feelings.length){
+        const msg=document.getElementById('preflight-msg');
+        if(msg){msg.style.display='block';setTimeout(()=>msg.style.display='none',4000);}
+        return false;
+      }
+      triggerGeneration();
+      return false;
+    }
+  }
+];
+
+async function triggerGeneration(){
+  const btn=document.getElementById('gen-btn');
+  if(btn){btn.disabled=true;btn.textContent='Generating...'}
+  document.getElementById('obs-modal').classList.remove('hidden');
+  document.getElementById('obs-loading').style.display='block';
+  document.getElementById('obs-content').style.display='none';
+  
+  try{
+    const result=generateHypotheses();
+    state.generatedHyps=[result];
+    document.getElementById('obs-loading').style.display='none';
+    document.getElementById('obs-content').style.display='block';
+    document.getElementById('final-hyp').value=result.hypothesis;
+    updateTags();
+    const moreInfo=document.getElementById('obs-more-info');
+    const hasCtx=state.whoContext||state.behContext||state.outContext||state.evidenceMore;
+    if(moreInfo&&hasCtx){
+      moreInfo.style.display='flex';
+      const setCtx=(wrapId,taId,val)=>{const w=document.getElementById(wrapId);const t=document.getElementById(taId);if(w&&t){if(val){w.style.display='block';t.value=val;t.style.height='auto';t.style.height=t.scrollHeight+'px';}else{w.style.display='none';}}};
+      setCtx('ctx-who-wrap','ctx-who',state.whoContext);
+      setCtx('ctx-beh-wrap','ctx-beh',state.behContext);
+      setCtx('ctx-out-wrap','ctx-out',state.outContext);
+      setCtx('ctx-more-wrap','ctx-more',state.evidenceMore);
+    } else if(moreInfo){moreInfo.style.display='none';}
+    const att=document.getElementById('obs-attachments');
+    if(att){
+      const parts=[];
+      if(state.evidenceUrl){
+        state.evidenceUrl.split('\n').filter(l=>l.trim()).forEach(url=>{
+          const trimmed=url.trim();
+          parts.push(`<span style="padding:3px 8px;border:1px solid var(--border2);border-radius:4px;background:var(--bg2)">🔗 ${trimmed.replace(/^https?:\/\//,'').substring(0,40)}${trimmed.length>40?'…':''}</span>`);
+        });
+      }
+      if(state.evidenceImg)parts.push(`<span style="padding:3px 8px;border:1px solid var(--border2);border-radius:4px;background:var(--bg2)">📎 ${state.evidenceImgName||'Image'}</span>`);
+      att.innerHTML=parts.join('');
+      att.style.display=parts.length?'flex':'none';
+    }
+    if(btn){btn.disabled=false;btn.textContent='Generate signal →'}
+  }catch(e){
+    console.error('Generation error:',e);
+    document.getElementById('obs-loading').style.display='none';
+    // generation error — modal stays on loading state
+    if(btn){btn.disabled=false;btn.textContent='Try again →'}
+  }
+}
+
+function openHiwModal(){document.getElementById('hiw-modal').classList.remove('hidden')}
+function closeHiwModal(){document.getElementById('hiw-modal').classList.add('hidden')}
+
+function checkReady(){
+  const step=steps[state.step];
+  const btn=document.getElementById('next-btn');
+  if(!btn)return;
+  let ready=false;
+  switch(step.id){
+    case'intro':
+      const n=document.getElementById('name-in');
+      ready=n&&n.value.trim().length>0&&!!state.team;
+      break;
+    case'who':
+      ready=state.whoTags.length>0||!!state.whoCustomText;
+      break;
+    case'behaviour':
+      ready=state.behTags.length>0||!!state.behCustomText;
+      break;
+    case'outcome':
+      ready=state.outcomeTags.length>0||!!state.outCustomText;
+      break;
+    case'feeling':
+      ready=state.feelings.length>0;
+      break;
+    case'evidence':{
+      const hasEvidence=state.feelingSource!=='I have a quote, HubSpot link, Aircall link, or recording (paste below)'||(!!state.evidenceUrl.trim()||!!state.evidenceImg);
+      ready=!!state.feelingSource&&!!state.frequency&&hasEvidence;
+      break;
+    }
+    default:ready=true;
+  }
+  btn.style.background=ready?'#C0392B':'#a0a0a0';
+  btn.style.cursor='pointer';
+}
+
+
+function launchFireworks(){
+  const container=document.createElement('div');
+  container.id='fireworks-container';
+  document.body.appendChild(container);
+  const colours=['#007a3d','#4DA070','#C0392B','#f0b429','#66AC80','#b8e0c0','#ffffff'];
+  const bursts=6;
+  for(let b=0;b<bursts;b++){
+    setTimeout(()=>{
+      const bx=20+Math.random()*60;
+      const by=10+Math.random()*50;
+      const particles=14+Math.floor(Math.random()*8);
+      for(let i=0;i<particles;i++){
+        const p=document.createElement('div');
+        p.className='firework-particle';
+        const angle=(i/particles)*Math.PI*2;
+        const dist=60+Math.random()*80;
+        p.style.cssText=`left:${bx}%;top:${by}%;background:${colours[Math.floor(Math.random()*colours.length)]};--tx:${Math.cos(angle)*dist}px;--ty:${Math.sin(angle)*dist}px;animation-delay:${Math.random()*0.2}s;animation-duration:${0.6+Math.random()*0.4}s`;
+        container.appendChild(p);
+      }
+    },b*180);
+  }
+  setTimeout(()=>container.remove(),2500);
+}
+
+function closeModal(){
+  document.getElementById('obs-modal').classList.add('hidden');
+  const btn=document.getElementById('gen-btn');
+  if(btn){btn.disabled=false;btn.textContent='Generate signal →'}
+}
+
+function updateTags(){
+  const tr=document.getElementById('tag-row');
+  if(!tr)return;
+  tr.innerHTML=`<span class="tag g">${state.team}</span><span class="tag p">${state.feelings.map(f=>f.replace(/^\S+\s/,'')).join(', ').toLowerCase()}</span><span class="tag c">${getSourceTag(state.feelingSource)}</span><span class="tag a">${state.frequency.toLowerCase()}</span>`;
+}
+
+
+
+function generateHypotheses(){
+  // Map who tags to readable noun phrases
+  const whoTagMap={'At-need':'an at-need customer','Funeral plan':'a funeral plan customer','Attended':'an attended funeral customer','Lead':'a lead','Customer':'a customer','Family/friend':'a family member or friend','Unattended':'an unattended funeral customer','Aura employee':'an Aura employee','At-Need Fulfilment':'an AN-fulfilment customer'};
+  const whoRaw=state.whoTags.length?state.whoTags.map(t=>whoTagMap[t]||t).join('/'):(state.who||'a customer');
+  const who=whoRaw.charAt(0).toUpperCase()+whoRaw.slice(1);
+
+  // Strip emojis from feelings
+  const stripEmoji=f=>f.replace(/^\S+\s/,'').toLowerCase();
+  const feelingsNatural=state.feelings.length>1
+    ? state.feelings.slice(0,-1).map(stripEmoji).join(', ')+' and '+stripEmoji(state.feelings[state.feelings.length-1])
+    : state.feelings.map(stripEmoji).join(', ');
+
+  // Get goal - all tags + custom text only (no context in sentence)
+  const behAll=[...state.behTags,...(state.behCustomText?[state.behCustomText]:[])];
+  const goalRaw=(behAll.length?behAll.join(', '):state.behaviour.split(' — ')[0]||'').toLowerCase();
+
+  // Get outcome - all tags + custom text only (no context in sentence)
+  // Convert preset tags to -ing form for natural sentence flow
+  const outIngMap={"Dropped off and didn't convert":"dropping off without converting",'Chose a competitor':'choosing a competitor','Got confused by our products':'getting confused by our products','Asked the same question again':'asking the same question again','Went quiet':'going quiet','Contacted us to clarify':'contacting us to clarify'};
+  const outAll=[...state.outcomeTags.map(t=>outIngMap[t]||t),...(state.outCustomText?[state.outCustomText]:[])];
+  const resultRaw=(outAll.length?outAll.join(', '):state.outcome.split(' — ')[0]||'').toLowerCase();
+
+  
+  const hypothesis=`${who} tried to ${goalRaw}, ended up ${resultRaw}, felt ${feelingsNatural}.`;
+  return{hypothesis};
+}
+
+function submitHyp(){
+  const ta=document.getElementById('final-hyp');const hyp=ta?ta.value.trim():'';
+  if(!hyp){alert('Please select or write a hypothesis first.');return}
+  const who=state.anonymous?'Anonymous':state.name;
+  let body=`Insight from the ${state.team} team${who?' ('+who+')':''}:\n\n${hyp}`;
+  if(state.evidence)body+=`\n\nEvidence: ${state.evidence}`;
+  if(state.evidenceUrl)body+=`\nLink: ${state.evidenceUrl}`;
+  body+=`\nEvidence type: ${state.feelingSource}\nFrequency: ${state.frequency}`;
+  navigator.clipboard.writeText(body).catch(()=>{});
+  showSubmitted();
+}
+
+function showSubmitted(){
+  document.getElementById('obs-modal').classList.add('hidden');
+  launchFireworks();
+  const ex=document.getElementById('exercise');
+  if(ex){ex.classList.add('exercise-submitted');ex.style.borderWidth='2px';}
+  const pw=document.getElementById('progress-wrap');
+  if(pw)pw.style.border='1px solid var(--teal)';
+  document.getElementById('stage').innerHTML=`
+    <div class="submitted" style="padding:2rem 1.5rem">
+      <div class="check-animate" style="font-size:50px;margin-bottom:12px">✅</div>
+      <h2>Signal submitted</h2>
+      <p style="margin-bottom:1.5rem">Thank you! Every signal submitted<br>allows us to make Aura even better!</p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:0.5rem;flex-wrap:wrap">
+        <button class="btn-p" onclick="resetExercise()">Submit another signal →</button>
+      </div>
+    </div>`;
+  document.getElementById('progress').innerHTML=stepNames.map(n=>`<div class="step-dot done"><div class="bar"></div><div class="sname">${n}</div></div>`).join('');
+}
+
+function resetExercise(){
+  Object.assign(state,{step:0,team:'',name:'',evidenceMore:'',who:'',whoContext:'',whoTags:[],whoCustom:false,whoCustomText:'',behaviour:'',behContext:'',behTags:[],behCustom:false,behCustomText:'',outCustom:false,outCustomText:'',outContext:'',feelings:[],feelingSource:'',frequency:'',evidence:'',evidenceUrl:'',evidenceImg:null,evidenceImgName:'',outcome:'',outcomeTags:[],generatedHyps:[]});
+  document.getElementById('obs-modal').classList.add('hidden');
+  const ex=document.getElementById('exercise');if(ex){ex.classList.remove('exercise-submitted');ex.style.borderWidth='';}
+  const pw=document.getElementById('progress-wrap');if(pw)pw.style.border='';
+  render();
+}
+
+function startExercise(){
+  document.getElementById('splash').classList.add('hidden');
+  document.getElementById('main-page').classList.remove('hidden');
+  render();
+}
+
+
+
+
+
+
+function renderProgress(){
+  document.getElementById('progress').innerHTML=steps.map((s,i)=>{
+    let c='step-dot';if(i<state.step)c+=' done';else if(i===state.step)c+=' active';
+    return`<div class="${c}"><div class="bar"></div><div class="sname">${stepNames[i]||''}</div></div>`;
+  }).join('');
+}
+
+function render(){
+  renderProgress();
+  document.getElementById('stage').innerHTML=steps[state.step].render();
+  setTimeout(checkReady,0);
+  if(steps[state.step].onEnter)steps[state.step].onEnter();
+  setTimeout(checkReady,0);
+}
+
+async function next(){
+  const cur=steps[state.step];
+  // Show red outlines on ALL empty required fields for this step
+  highlightMissing();
+  if(cur.onNext&&!cur.onNext())return;
+  if(state.step<steps.length-1){state.step++;render()}
+}
+
+function highlightMissing(){
+  const step=steps[state.step];
+  const pulse=(el)=>{if(el){el.classList.add('field-error');setTimeout(()=>el.classList.remove('field-error'),1500);}}
+  switch(step.id){
+    case'intro':
+      const n=document.getElementById('name-in');
+      const t=document.getElementById('team-trigger');
+      if(n&&!n.value.trim())pulse(n);
+      if(t&&!state.team)pulse(t);
+      break;
+    case'feeling':
+      if(!state.feelings.length)document.querySelectorAll('.feeling-btn').forEach(pulse);
+      break;
+    case'evidence':
+      if(!state.feelingSource)document.querySelectorAll('.source-btn').forEach(pulse);
+      if(!state.frequency)document.querySelectorAll('.freq-btn').forEach(pulse);
+      break;
+  }
+}
+function prev(){if(state.step>0){state.step--;render()}}
+
+
+// Don't call render() on load — splash is shown first, render fires on startExercise()
+</script>
+
+<div id="password-gate" style="position:fixed;inset:0;background:var(--bg3);z-index:999;display:flex;align-items:center;justify-content:center;padding:2rem">
+  <div style="background:var(--bg);border:1px solid var(--border2);border-radius:var(--rl);padding:2rem;max-width:380px;width:100%;text-align:center">
+    <div style="font-size:var(--text-lg);font-weight:500;margin-bottom:1.5rem;color:var(--text)">Aura Signal Intake</div>
+    <input type="password" id="gate-input" placeholder="Password" style="margin-bottom:12px;text-align:center;width:45%;display:block;margin-left:auto;margin-right:auto;height:44px;padding:0 16px;box-sizing:border-box;font-size:var(--text-base)!important" onkeydown="if(event.key==='Enter')checkPassword()"/>
+    <div id="gate-error" style="font-size:var(--text-xs);color:#C0392B;margin-bottom:10px;display:none">Incorrect password</div>
+    <button class="btn-cta" onclick="checkPassword()" style="width:45%;display:block;margin-left:auto;margin-right:auto">Enter →</button>
+  </div>
+</div>
+<script>
+function checkPassword(){
+  const val=document.getElementById('gate-input').value;
+  if(val==='aura2026'){
+    document.getElementById('password-gate').style.display='none';
+  } else {
+    document.getElementById('gate-error').style.display='block';
+    document.getElementById('gate-input').value='';
+    document.getElementById('gate-input').focus();
+  }
+}
+</script>
+
+</body>
+</html>
